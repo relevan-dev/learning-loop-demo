@@ -1,0 +1,21 @@
+[project]
+name = "learning-loop-demo"
+version = "0.1.0"
+description = "A search learning loop on OpenSearch: record, find, fix, test, ship."
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=0.60",
+    "fastapi>=0.115",
+    "httpx>=0.27",
+    "uvicorn>=0.30",
+]
+
+[project.scripts]
+loop = "loop.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["loop"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

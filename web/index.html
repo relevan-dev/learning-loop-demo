@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Search · Learning Loop</title>
+<style>
+  :root { --ink: #16181d; --muted: #6b7280; --line: #e5e7eb; --bg: #fafaf9; --good: #15803d; --bad: #b91c1c; --accent: #2b59c3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--line); background: #fff; }
+  header h1 { font-size: 17px; margin: 0; }
+  .badge { font: 12px ui-monospace, monospace; padding: 2px 8px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; padding: 24px; }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 18px; min-width: 0; }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+  button { font: inherit; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer; }
+  button.secondary { background: #fff; color: var(--ink); }
+  button:disabled { opacity: .4; cursor: default; }
+  .meta { color: var(--muted); font-size: 13px; margin: 10px 0; }
+  .results { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 8px; cursor: pointer; font-size: 13px; }
+  .card:hover { border-color: var(--accent); }
+  .card.picked { outline: 2px solid var(--good); }
+  .card img { width: 100%; aspect-ratio: 63 / 88; object-fit: cover; border-radius: 4px; background: #f3f4f6; }
+  .card b { display: block; }
+  .empty { padding: 30px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; }
+  .loop-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .loop-head h2 { font-size: 16px; margin: 0; }
+  .step { border-top: 1px solid var(--line); padding: 12px 0; }
+  .step h3 { margin: 0 0 6px; font-size: 14px; display: flex; gap: 8px; align-items: baseline; }
+  .step h3 span { color: var(--muted); font-weight: 400; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; }
+  code, pre { font: 12px ui-monospace, monospace; }
+  pre { background: #f6f8fa; padding: 10px; border-radius: 6px; overflow-x: auto; max-height: 260px; }
+  .add { color: var(--good); } .del { color: var(--bad); }
+  .pass { color: var(--good); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; }
+  .big { font-size: 22px; font-weight: 600; }
+  .row { display: flex; gap: 28px; flex-wrap: wrap; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Card Search</h1>
+  <span class="badge" id="version">live config …</span>
+</header>
+<main>
+  <section>
+    <form id="search">
+      <input id="q" placeholder="Search 20,776 Pokémon cards, e.g. Embryon" autocomplete="off" autofocus>
+      <button>Search</button>
+    </form>
+    <div class="meta" id="meta">Every search and click is recorded in OpenSearch with User Behavior Insights.</div>
+    <div class="results" id="results"></div>
+  </section>
+  <section>
+    <div class="loop-head">
+      <h2>Learning loop</h2>
+      <button id="run">Run learning loop</button>
+    </div>
+    <div id="loop" class="meta">Record → Find → Fix → Test → Ship</div>
+  </section>
+</main>
+<script>
+const session = crypto.randomUUID();
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const pct = (x) => Math.round(x * 100) + "%";
+
+async function status() {
+  const s = await (await fetch("/api/status")).json();
+  $("version").textContent = "live config " + s.live_version;
+}
+
+$("search").onsubmit = async (e) => {
+  e.preventDefault();
+  const q = $("q").value.trim();
+  if (!q) return;
+  const r = await (await fetch("/api/search?" + new URLSearchParams({ q, session_id: session }))).json();
+  $("meta").textContent = r.hits.length + " results · query_id " + r.query_id;
+  if (!r.hits.length) { $("results").innerHTML = '<div class="empty">No results for “' + esc(q) + '”</div>'; return; }
+  $("results").innerHTML = r.hits.map((h, i) =>
+    '<div class="card" data-id="' + esc(h.id) + '" data-pos="' + (i + 1) + '">' +
+    (h.image ? '<img loading="lazy" src="' + esc(h.image) + '" alt="">' : "") +
+    "<b>" + esc(h.pokemon_name) + "</b>" + esc(h.set_name) + " · " + esc(h.card_number) + "</div>").join("");
+  document.querySelectorAll(".card").forEach((el) => el.onclick = async () => {
+    el.classList.add("picked");
+    await fetch("/api/click", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query_id: r.query_id, card_id: el.dataset.id, position: +el.dataset.pos, session_id: session }) });
+  });
+};
+
+function step(n, title, sub, body) {
+  return '<div class="step"><h3>' + n + ". " + title + " <span>" + sub + "</span></h3>" + body + "</div>";
+}
+
+function diffHtml(diff) {
+  return "<pre>" + diff.split("\n").map((l) =>
+    l.startsWith("+") && !l.startsWith("+++") ? '<span class="add">' + esc(l) + "</span>" :
+    l.startsWith("-") && !l.startsWith("---") ? '<span class="del">' + esc(l) + "</span>" : esc(l)).join("\n") + "</pre>";
+}
+
+function render(r) {
+  const f = r.find;
+  let html = step(1, "Record", "UBI in OpenSearch",
+    '<div class="row"><div><div class="big">' + r.record.searches + '</div>searches</div><div><div class="big">' + r.record.events +
+    '</div>clicks and feedback</div><div><div class="big">' + r.record.sessions + "</div>sessions</div></div>");
+
+  html += step(2, "Find", "scorecard",
+    "<table><tr><th>Config</th><th>Traffic</th><th>Sessions</th><th>Zero results</th><th>Found</th><th>Searches per find</th></tr>" +
+    f.versions.map((v) => "<tr><td><code>" + v.version + "</code></td><td>" + v.source + "</td><td>" + v.sessions + "</td><td>" + pct(v.zero_rate) +
+      "</td><td>" + pct(v.found_rate) + "</td><td>" + (v.searches_per_find ?? "-") + "</td></tr>").join("") + "</table><br>" +
+    "<table><tr><th>Failed query</th><th>Searches</th><th>Failure</th><th>Retried as</th></tr>" +
+    f.failures.slice(0, 10).map((x) => "<tr><td><code>" + esc(x.query) + "</code></td><td>" + x.searches + "</td><td>" + esc(x.kind) +
+      "</td><td>" + x.retried_as.map((q) => "<code>" + esc(q) + "</code>").join(", ") + "</td></tr>").join("") + "</table>" +
+    (f.feedback.length ? '<div class="meta">Agent feedback: ' + f.feedback.filter((x) => x.outcome !== "found").slice(-3).map((x) => "“" + esc(x.comment) + "”").join(" ") + "</div>" : ""));
+
+  if (r.fix.status === "waiting") {
+    html += step(3, "Fix", "your agent",
+      '<div class="meta">The candidate matches live. Hand <code>TRIAGE.md</code> to your coding agent and let it change <code>configs/candidate/</code>, then run the loop again.</div>');
+    $("loop").innerHTML = html;
+    return;
+  }
+  html += step(3, "Fix", "candidate " + r.candidate_version, diffHtml(r.fix.diff));
+
+  const t = r.test, L = t.live, C = t.candidate;
+  html += step(4, "Test", "judged queries, offline",
+    "<table><tr><th></th><th>Live</th><th>Candidate</th></tr>" +
+    [["nDCG@10", "ndcg"], ["Success@10", "success"], ["Judged queries with zero results", "zero_results"], ["No-answer queries with results", "wrong_results"]]
+      .map(([label, k]) => "<tr><td>" + label + "</td><td>" + L[k] + "</td><td>" + C[k] + "</td></tr>").join("") + "</table><br>" +
+    "<table><tr><th>Query</th><th>Before</th><th>After</th><th>Top result now</th></tr>" +
+    t.wins.concat(t.losses).map((c) => "<tr><td><code>" + esc(c.query) + '</code></td><td>' + c.before.toFixed(2) + '</td><td class="' + (c.delta > 0 ? "pass" : "fail") + '">' +
+      c.after.toFixed(2) + "</td><td>" + esc(c.top_after[0] || "no results") + "</td></tr>").join("") + "</table>" +
+    '<div class="meta">' + t.wins.length + " wins, " + t.losses.length + " losses, sign test p = " + t.p_value + "</div>" +
+    t.checks.map((c) => '<div><span class="' + (c.passed ? "pass" : "fail") + '">' + (c.passed ? "PASS" : "FAIL") + "</span> " + esc(c.name) + " <span class=meta>" + esc(c.detail) + "</span></div>").join(""));
+
+  html += step(5, "Ship", "promote and swap the alias",
+    '<button id="ship" ' + (t.passed ? "" : "disabled") + ">" + (t.passed ? "Ship candidate " + r.candidate_version : "Gate failed: fix the candidate") + '</button><div id="shipped" class="meta"></div>');
+  $("loop").innerHTML = html;
+  const ship = $("ship");
+  ship.onclick = async () => {
+    ship.disabled = true; ship.textContent = "Shipping…";
+    const res = await fetch("/api/ship", { method: "POST" });
+    const row = await res.json();
+    if (!res.ok) { $("shipped").textContent = row.detail; return; }
+    ship.textContent = "Shipped";
+    $("shipped").innerHTML = "Live is now <code>" + row.to + "</code> on index <code>" + row.index + "</code>. nDCG@10 " + row.ndcg_before + " → " + row.ndcg_after + ". Run the agent again and watch the scorecard.";
+    status();
+  };
+}
+
+$("run").onclick = async () => {
+  const button = $("run");
+  button.disabled = true; button.textContent = "Running…";
+  try { render(await (await fetch("/api/loop", { method: "POST" })).json()); }
+  finally { button.disabled = false; button.textContent = "Run learning loop"; }
+};
+
+status();
+</script>
+</body>
+</html>

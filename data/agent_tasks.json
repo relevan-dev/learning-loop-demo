@@ -1,0 +1,246 @@
+{
+  "about": "Requests that customers sent to the shopping agent. The first search of the agent is the request as written. target names the card that ends the task. count is how many customers sent the request; the replay mode runs it that many times. replay is the search sequence of the replay mode, taken from the Oberdex sessions in docs/plans/0046 of the monorepo where one exists.",
+  "tasks": [
+    {
+      "request": "Embryon",
+      "count": 3,
+      "target": {
+        "pokemon_name": "^Umbreon"
+      },
+      "replay": [
+        "Embryon",
+        "Umbryon",
+        "umbreon"
+      ]
+    },
+    {
+      "request": "bulbaa",
+      "count": 2,
+      "target": {
+        "pokemon_name": "^Bulbasaur"
+      },
+      "replay": [
+        "bulbaa",
+        "bulba",
+        "bulbasaur"
+      ]
+    },
+    {
+      "request": "Banetted",
+      "count": 2,
+      "target": {
+        "pokemon_name": "^Banette"
+      },
+      "replay": [
+        "Banetted",
+        "Banette"
+      ]
+    },
+    {
+      "request": "Destined r",
+      "count": 3,
+      "target": {
+        "set_name": "^Destined Rivals$"
+      },
+      "replay": [
+        "Destined r",
+        "Destined Rivals"
+      ]
+    },
+    {
+      "request": "Hops zaci",
+      "count": 2,
+      "target": {
+        "pokemon_name": "^Hop's Zacian"
+      },
+      "replay": [
+        "Hops zaci",
+        "Hops zacian",
+        "Hop's Zacian"
+      ]
+    },
+    {
+      "request": "Snorlax 027/064",
+      "count": 2,
+      "target": {
+        "pokemon_name": "^Snorlax$",
+        "card_number": "^27/64$"
+      },
+      "replay": [
+        "Snorlax 027/064",
+        "Snorlax 27/64"
+      ]
+    },
+    {
+      "request": "Charizard 004/102",
+      "count": 2,
+      "target": {
+        "pokemon_name": "^Charizard$",
+        "card_number": "^4/102$"
+      },
+      "replay": [
+        "Charizard 004/102",
+        "Charizard 4/102"
+      ]
+    },
+    {
+      "request": "charizard base set",
+      "count": 2,
+      "target": {
+        "pokemon_name": "^Charizard$",
+        "set_name": "^Base$"
+      },
+      "replay": [
+        "charizard base set",
+        "charizard base",
+        "Charizard 4/102"
+      ]
+    },
+    {
+      "request": "Umbreon vm",
+      "count": 2,
+      "target": {
+        "pokemon_name": "^Umbreon VMAX"
+      },
+      "replay": [
+        "Umbreon vm",
+        "Umbreon vmax"
+      ]
+    },
+    {
+      "request": "Squirtel",
+      "count": 1,
+      "target": {
+        "pokemon_name": "^Squirtle"
+      },
+      "replay": [
+        "Squirtel",
+        "squirtle"
+      ]
+    },
+    {
+      "request": "Gyrados",
+      "count": 1,
+      "target": {
+        "pokemon_name": "^Gyarados"
+      },
+      "replay": [
+        "Gyrados",
+        "gyarados"
+      ]
+    },
+    {
+      "request": "Charizard ob",
+      "count": 2,
+      "target": {
+        "pokemon_name": "^Charizard",
+        "set_name": "^Obsidian Flames$"
+      },
+      "replay": [
+        "Charizard ob",
+        "Charizard obsidian flames"
+      ]
+    },
+    {
+      "request": "Mewtoo",
+      "count": 1,
+      "target": {
+        "pokemon_name": "^Mewtwo"
+      },
+      "replay": [
+        "Mewtoo"
+      ]
+    },
+    {
+      "request": "pikachu",
+      "count": 4,
+      "target": {
+        "pokemon_name": "^Pikachu$"
+      },
+      "replay": [
+        "pikachu"
+      ]
+    },
+    {
+      "request": "Pikachu 58/102",
+      "count": 2,
+      "target": {
+        "pokemon_name": "^Pikachu$",
+        "card_number": "^58/102$"
+      },
+      "replay": [
+        "Pikachu 58/102"
+      ]
+    },
+    {
+      "request": "Lugia 9/111",
+      "count": 1,
+      "target": {
+        "pokemon_name": "^Lugia$",
+        "card_number": "^9/111$"
+      },
+      "replay": [
+        "Lugia 9/111"
+      ]
+    },
+    {
+      "request": "gardevoir ex",
+      "count": 2,
+      "target": {
+        "pokemon_name": "^Gardevoir ex"
+      },
+      "replay": [
+        "gardevoir ex"
+      ]
+    },
+    {
+      "request": "Mew 151",
+      "count": 2,
+      "target": {
+        "pokemon_name": "^Mew( ex)?$",
+        "set_name": "^151$"
+      },
+      "replay": [
+        "Mew 151"
+      ]
+    },
+    {
+      "request": "Gengar",
+      "count": 2,
+      "target": {
+        "pokemon_name": "^Gengar"
+      },
+      "replay": [
+        "Gengar"
+      ]
+    },
+    {
+      "request": "Eevee jungle",
+      "count": 1,
+      "target": {
+        "pokemon_name": "^Eevee$",
+        "set_name": "^Jungle$"
+      },
+      "replay": [
+        "Eevee jungle"
+      ]
+    },
+    {
+      "request": "ETB",
+      "count": 2,
+      "target": null,
+      "replay": [
+        "ETB",
+        "elite trainer box"
+      ]
+    },
+    {
+      "request": "binder",
+      "count": 1,
+      "target": null,
+      "replay": [
+        "binder"
+      ]
+    }
+  ]
+}

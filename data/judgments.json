@@ -1,0 +1,235 @@
+{
+  "about": "Judged queries for the offline test. A card that matches every rule gets grade 3, and a card that matches some rules gets grade 1. Rules are case-insensitive regular expressions on card fields. The no_answer queries have no correct card, so the right result is zero results.",
+  "queries": [
+    {
+      "query": "Embryon",
+      "rules": {
+        "pokemon_name": "^Umbreon"
+      },
+      "note": "Oberdex session: Em, Embry, Embryon, Umbryon, umbreon"
+    },
+    {
+      "query": "Umbryon",
+      "rules": {
+        "pokemon_name": "^Umbreon"
+      }
+    },
+    {
+      "query": "umbreon",
+      "rules": {
+        "pokemon_name": "^Umbreon"
+      }
+    },
+    {
+      "query": "umbreon vmax",
+      "rules": {
+        "pokemon_name": "^Umbreon VMAX"
+      }
+    },
+    {
+      "query": "Umbreon vm",
+      "rules": {
+        "pokemon_name": "^Umbreon VMAX"
+      }
+    },
+    {
+      "query": "bulbaa",
+      "rules": {
+        "pokemon_name": "^Bulbasaur"
+      }
+    },
+    {
+      "query": "Banetted",
+      "rules": {
+        "pokemon_name": "^Banette"
+      }
+    },
+    {
+      "query": "Squirtel",
+      "rules": {
+        "pokemon_name": "^Squirtle"
+      }
+    },
+    {
+      "query": "Gyrados",
+      "rules": {
+        "pokemon_name": "^Gyarados"
+      }
+    },
+    {
+      "query": "Mewtoo",
+      "rules": {
+        "pokemon_name": "^Mewtwo"
+      }
+    },
+    {
+      "query": "Destined r",
+      "rules": {
+        "set_name": "^Destined Rivals$"
+      }
+    },
+    {
+      "query": "Destined Rivals",
+      "rules": {
+        "set_name": "^Destined Rivals$"
+      }
+    },
+    {
+      "query": "Hops zaci",
+      "rules": {
+        "pokemon_name": "^Hop's Zacian"
+      }
+    },
+    {
+      "query": "Hop's Zacian",
+      "rules": {
+        "pokemon_name": "^Hop's Zacian"
+      }
+    },
+    {
+      "query": "Charizard ob",
+      "rules": {
+        "pokemon_name": "^Charizard",
+        "set_name": "^Obsidian Flames$"
+      }
+    },
+    {
+      "query": "charizard base set",
+      "rules": {
+        "pokemon_name": "^Charizard$",
+        "set_name": "^Base$"
+      }
+    },
+    {
+      "query": "Charizard 4/102",
+      "rules": {
+        "pokemon_name": "^Charizard$",
+        "card_number": "^4/102$"
+      }
+    },
+    {
+      "query": "Charizard 004/102",
+      "rules": {
+        "pokemon_name": "^Charizard$",
+        "card_number": "^4/102$"
+      }
+    },
+    {
+      "query": "Snorlax 027/064",
+      "rules": {
+        "pokemon_name": "^Snorlax$",
+        "card_number": "^27/64$"
+      }
+    },
+    {
+      "query": "027/064",
+      "rules": {
+        "card_number": "^27/64$"
+      }
+    },
+    {
+      "query": "23/108",
+      "rules": {
+        "card_number": "^23/108$"
+      }
+    },
+    {
+      "query": "Pikachu 58/102",
+      "rules": {
+        "pokemon_name": "^Pikachu$",
+        "card_number": "^58/102$"
+      }
+    },
+    {
+      "query": "Pikachu 058/102",
+      "rules": {
+        "pokemon_name": "^Pikachu$",
+        "card_number": "^58/102$"
+      }
+    },
+    {
+      "query": "Lugia 9/111",
+      "rules": {
+        "pokemon_name": "^Lugia$",
+        "card_number": "^9/111$"
+      }
+    },
+    {
+      "query": "pikachu",
+      "rules": {
+        "pokemon_name": "^Pikachu$"
+      }
+    },
+    {
+      "query": "Pikach",
+      "rules": {
+        "pokemon_name": "^Pikachu"
+      }
+    },
+    {
+      "query": "Emboar",
+      "rules": {
+        "pokemon_name": "^Emboar"
+      }
+    },
+    {
+      "query": "Gengar",
+      "rules": {
+        "pokemon_name": "^Gengar"
+      }
+    },
+    {
+      "query": "Rayquaza",
+      "rules": {
+        "pokemon_name": "^Rayquaza"
+      }
+    },
+    {
+      "query": "gardevoir ex",
+      "rules": {
+        "pokemon_name": "^Gardevoir ex"
+      }
+    },
+    {
+      "query": "Mew 151",
+      "rules": {
+        "pokemon_name": "^Mew( ex)?$",
+        "set_name": "^151$"
+      }
+    },
+    {
+      "query": "Eevee jungle",
+      "rules": {
+        "pokemon_name": "^Eevee$",
+        "set_name": "^Jungle$"
+      }
+    },
+    {
+      "query": "Garchomp",
+      "rules": {
+        "pokemon_name": "^Garchomp"
+      }
+    },
+    {
+      "query": "Lucario",
+      "rules": {
+        "pokemon_name": "^Lucario"
+      }
+    },
+    {
+      "query": "Mitsuhiro Arita",
+      "rules": {
+        "artist": "^Mitsuhiro Arita$"
+      }
+    }
+  ],
+  "no_answer": [
+    "ETB",
+    "eTB",
+    "elite trainer box",
+    "binder",
+    "booster box",
+    "sleeves",
+    "zzzznotreal"
+  ]
+}

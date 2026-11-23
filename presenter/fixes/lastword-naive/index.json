@@ -1,0 +1,91 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "analysis": {
+      "filter": {
+        "name_phonetic": {
+          "type": "phonetic",
+          "encoder": "double_metaphone"
+        },
+        "name_edge": {
+          "type": "edge_ngram",
+          "min_gram": 1,
+          "max_gram": 20
+        }
+      },
+      "analyzer": {
+        "folded": {
+          "tokenizer": "standard",
+          "filter": [
+            "lowercase",
+            "asciifolding"
+          ]
+        },
+        "name_phonetic": {
+          "tokenizer": "standard",
+          "filter": [
+            "lowercase",
+            "asciifolding",
+            "name_phonetic"
+          ]
+        },
+        "name_prefix": {
+          "tokenizer": "standard",
+          "filter": [
+            "lowercase",
+            "asciifolding",
+            "name_edge"
+          ]
+        }
+      }
+    }
+  },
+  "mappings": {
+    "properties": {
+      "id": {
+        "type": "keyword"
+      },
+      "pokemon_name": {
+        "type": "text",
+        "analyzer": "folded",
+        "fields": {
+          "phonetic": {
+            "type": "text",
+            "analyzer": "name_phonetic"
+          },
+          "ac": {
+            "type": "text",
+            "analyzer": "name_prefix",
+            "search_analyzer": "folded"
+          }
+        }
+      },
+      "set_name": {
+        "type": "text",
+        "analyzer": "folded"
+      },
+      "card_number": {
+        "type": "text",
+        "analyzer": "folded"
+      },
+      "artist": {
+        "type": "text",
+        "analyzer": "folded"
+      },
+      "rarity": {
+        "type": "keyword"
+      },
+      "supertype": {
+        "type": "keyword"
+      },
+      "release_year": {
+        "type": "integer"
+      },
+      "image": {
+        "type": "keyword",
+        "index": false
+      }
+    }
+  }
+}

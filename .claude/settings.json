@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./presenter/**)",
+      "Edit(./configs/live/**)",
+      "Edit(./data/judgments.json)",
+      "Edit(./loop/**)"
+    ]
+  }
+}

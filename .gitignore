@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+configs/live/
+configs/candidate/
+configs/history/
+data/ledger.jsonl
+TRIAGE.md
+.DS_Store
