@@ -63,10 +63,50 @@ def point_alias(index: str) -> None:
     client.post("/_aliases", json={"actions": actions}).raise_for_status()
 
 
+UBI_QUERIES_PIPELINE = {
+    "description": "Copy the demo fields out of query_attributes, which is a flat_object field that aggregations cannot use",
+    "processors": [
+        {
+            "script": {
+                "source": """
+                    def attributes = ctx.query_attributes;
+                    if (attributes != null) {
+                      ctx.config_version = attributes.config_version;
+                      ctx.traffic = attributes.source;
+                      ctx.session_id = attributes.session_id;
+                    }
+                    def hits = ctx.query_response_hit_ids;
+                    ctx.num_results = hits == null ? 0 : hits.size();
+                    ctx.zero_result = ctx.num_results == 0 ? 1 : 0;
+                """
+            }
+        }
+    ],
+}
+DEMO_FIELDS = {
+    "config_version": {"type": "keyword"},
+    "traffic": {"type": "keyword"},
+    "session_id": {"type": "keyword"},
+}
+
+
 def init_ubi() -> None:
-    """Create ubi_queries and ubi_events. The plugin refuses a second call, so check first."""
+    """Create ubi_queries and ubi_events, and add the fields the dashboard groups by.
+
+    The plugin refuses a second initialize call, so check first.
+    """
     if not index_exists("ubi_queries"):
         client.post("/_plugins/ubi/initialize").raise_for_status()
+    client.put("/_ingest/pipeline/ubi-queries-fields", json=UBI_QUERIES_PIPELINE).raise_for_status()
+    client.put("/ubi_queries/_settings", json={"index.default_pipeline": "ubi-queries-fields"}).raise_for_status()
+    client.put(
+        "/ubi_queries/_mapping",
+        json={"properties": {**DEMO_FIELDS, "num_results": {"type": "integer"}, "zero_result": {"type": "integer"}}},
+    ).raise_for_status()
+    client.put(
+        "/ubi_events/_mapping",
+        json={"properties": {**DEMO_FIELDS, "found": {"type": "integer"}, "searches": {"type": "integer"}}},
+    ).raise_for_status()
 
 
 def search(config: Config, text: str, index: str, ubi: dict | None = None, size: int = 10) -> dict:

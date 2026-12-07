@@ -11,6 +11,7 @@ def main() -> None:
     commands.add_parser("setup", help="build the baseline index, point the alias, and create the UBI indexes")
     agent = commands.add_parser("agent", help="run the shopping agent over every customer request")
     agent.add_argument("--replay", action="store_true", help="replay fixed search sequences, no language model")
+    commands.add_parser("dashboards", help="load the UBI dashboard into OpenSearch Dashboards")
     commands.add_parser("loop", help="build the scorecard, write TRIAGE.md, and test the candidate")
     commands.add_parser("test", help="test the candidate against the live config on the judged queries")
     ship_parser = commands.add_parser("ship", help="promote the candidate to live")
@@ -32,6 +33,10 @@ def main() -> None:
         opensearch.point_alias(index)
         opensearch.init_ubi()
         print(f"live index {index} is behind the alias '{opensearch.ALIAS}'. UBI indexes are ready.")
+    elif args.command == "dashboards":
+        from loop import dashboards
+
+        print(f"dashboard: {dashboards.install()}")
     elif args.command == "agent":
         from loop import agent as agent_module
 

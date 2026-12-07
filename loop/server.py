@@ -29,11 +29,12 @@ class Click(BaseModel):
     card_id: str
     position: int
     session_id: str
+    config_version: str
 
 
 @app.post("/api/click")
 def click(body: Click):
-    record_click(body.query_id, body.card_id, body.position, body.session_id, WEB_CLIENT)
+    record_click(body.query_id, body.card_id, body.position, body.session_id, WEB_CLIENT, body.config_version, "web")
     return {"ok": True}
 
 

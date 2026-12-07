@@ -16,5 +16,21 @@ services:
       interval: 5s
       retries: 30
 
+  dashboards:
+    image: opensearchproject/opensearch-dashboards:3.10.0
+    container_name: learning-loop-dashboards
+    environment:
+      - OPENSEARCH_HOSTS=["http://opensearch:9200"]
+      - DISABLE_SECURITY_DASHBOARDS_PLUGIN=true
+    ports:
+      - "5601:5601"
+    depends_on:
+      opensearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf localhost:5601/api/status || exit 1"]
+      interval: 5s
+      retries: 60
+
 volumes:
   opensearch-data:

@@ -90,7 +90,7 @@ $("search").onsubmit = async (e) => {
   document.querySelectorAll(".card").forEach((el) => el.onclick = async () => {
     el.classList.add("picked");
     await fetch("/api/click", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query_id: r.query_id, card_id: el.dataset.id, position: +el.dataset.pos, session_id: session }) });
+      body: JSON.stringify({ query_id: r.query_id, card_id: el.dataset.id, position: +el.dataset.pos, session_id: session, config_version: r.config_version }) });
   });
 };
 

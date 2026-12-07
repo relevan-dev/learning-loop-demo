@@ -1,10 +1,14 @@
-.PHONY: up setup serve seed agent loop test ship rollback reset down
+.PHONY: up setup dashboards serve seed agent loop test ship rollback reset down
 
-up:       ## start OpenSearch with the UBI and phonetic plugins
+up:       ## start OpenSearch (UBI and phonetic plugins) and OpenSearch Dashboards
 	docker compose up -d --build --wait
 
-setup:    ## build the baseline index, the alias, and the UBI indexes
+setup:    ## build the baseline index, the alias, the UBI indexes, and the dashboard
 	uv run loop setup
+	uv run loop dashboards
+
+dashboards: ## load the UBI dashboard into OpenSearch Dashboards on http://localhost:5601
+	uv run loop dashboards
 
 serve:    ## the demo page on http://localhost:8000
 	uv run loop serve

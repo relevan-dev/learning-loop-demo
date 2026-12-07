@@ -18,12 +18,14 @@ flowchart LR
 You need Docker, [uv](https://docs.astral.sh/uv/), and `ANTHROPIC_API_KEY` for the live agent.
 
 ```bash
-make up      # OpenSearch 3.10 with the UBI and analysis-phonetic plugins
-make setup   # build the baseline index (17,543 cards) and the UBI indexes
+make up      # OpenSearch 3.10 with the UBI and analysis-phonetic plugins, and OpenSearch Dashboards
+make setup   # build the baseline index (17,543 cards), the UBI indexes, and the UBI dashboard
 make seed    # replay recorded customer sessions, no language model needed
 make agent   # the shopping agent searches live
 make serve   # http://localhost:8000
 ```
+
+The UBI dashboard is at http://localhost:5601/app/dashboards#/view/learning-loop. It groups the UBI data by the config version that served each search: searches, sessions, and zero-result rate from `ubi_queries`, and requests, found rate, and searches per request from the agent feedback in `ubi_events`. It also lists the zero-result queries and the feedback of each request where the agent gave up. It refreshes every 10 seconds, so a ship shows up as a new column.
 
 Click **Run learning loop**. Then open a coding agent in this folder (Claude Code reads `CLAUDE.md`) and say: *Read TRIAGE.md and fix the top failure.* Click the button again to test the fix, then **Ship**. Run `make agent` again and the scorecard shows the new config next to the old one.
 
@@ -49,7 +51,9 @@ Some searches must stay at zero: the store sells single cards, so `ETB` and `bin
 
 ## How each step works
 
-**Record.** Each search sends an `ext.ubi` block with the query, so the UBI plugin writes the query and its result ids to `ubi_queries`. The block carries `session_id`, the traffic source, and the config version in `query_attributes`. A pick writes a `click` event to `ubi_events`. The agent also writes a `feedback` event with one sentence on what went wrong with search. See `loop/search.py`.
+**Record.** Each search sends an `ext.ubi` block with the query, so the UBI plugin writes the query and its result ids to `ubi_queries`. The block carries `session_id`, the traffic source, and the config version in `query_attributes`. A pick writes a `click` event to `ubi_events`. The agent also writes a `feedback` event with one sentence on what went wrong with search, whether it found the card, and how many searches it used. See `loop/search.py`.
+
+The UBI plugin maps `query_attributes` as `flat_object`, and a terms aggregation on a field inside it returns junk buckets. So an ingest pipeline on `ubi_queries` copies `config_version`, `traffic`, and `session_id` to top-level keyword fields, and adds `num_results` and `zero_result`. The dashboard groups by these fields. See `init_ubi()` in `loop/opensearch.py`.
 
 **Find.** `loop/scorecard.py` reads both UBI indexes and groups the searches into sessions. It counts zero-result searches, searches with results that the agent did not pick, and retries, and it gives searches per find for each config version: how many searches a session spends before the agent finds the card. The loop writes the scorecard to `TRIAGE.md` for the coding agent.
 

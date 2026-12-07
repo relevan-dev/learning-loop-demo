@@ -27,7 +27,9 @@ def now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 
 
-def record_click(query_id: str, card_id: str, position: int, session_id: str, client_id: str) -> None:
+def record_click(
+    query_id: str, card_id: str, position: int, session_id: str, client_id: str, config_version: str, traffic: str
+) -> None:
     opensearch.record_event(
         {
             "application": APPLICATION,
@@ -35,6 +37,8 @@ def record_click(query_id: str, card_id: str, position: int, session_id: str, cl
             "query_id": query_id,
             "client_id": client_id,
             "session_id": session_id,
+            "config_version": config_version,
+            "traffic": traffic,
             "timestamp": now(),
             "message_type": "INFO",
             "event_attributes": {
@@ -46,7 +50,17 @@ def record_click(query_id: str, card_id: str, position: int, session_id: str, cl
     )
 
 
-def record_feedback(query_id: str | None, outcome: str, comment: str, session_id: str, client_id: str) -> None:
+def record_feedback(
+    query_id: str | None,
+    outcome: str,
+    comment: str,
+    session_id: str,
+    client_id: str,
+    config_version: str,
+    traffic: str,
+    searches: int,
+) -> None:
+    """One feedback event closes a request: whether the agent found the card, and how many searches it took."""
     opensearch.record_event(
         {
             "application": APPLICATION,
@@ -54,6 +68,10 @@ def record_feedback(query_id: str | None, outcome: str, comment: str, session_id
             "query_id": query_id,
             "client_id": client_id,
             "session_id": session_id,
+            "config_version": config_version,
+            "traffic": traffic,
+            "found": int(outcome == "found"),
+            "searches": searches,
             "timestamp": now(),
             "message_type": "INFO" if outcome == "found" else "WARN",
             "message": comment[:1000],

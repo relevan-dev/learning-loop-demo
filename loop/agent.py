@@ -60,11 +60,13 @@ class Session:
         self.searches: list[str] = []
         self.seen: dict[str, tuple[str, int, dict]] = {}
         self.last_query_id: str | None = None
+        self.config_version = ""
         self.outcome = "gave up"
 
     def search(self, text: str) -> list[dict]:
         result = live_search(text, self.id, CLIENT_ID, self.source)
         self.last_query_id = result["query_id"]
+        self.config_version = result["config_version"]
         self.searches.append(f"{text} ({len(result['hits'])})")
         for position, hit in enumerate(result["hits"], start=1):
             self.seen[hit["id"]] = (result["query_id"], position, hit)
@@ -72,12 +74,23 @@ class Session:
 
     def pick(self, card_id: str, feedback: str) -> None:
         query_id, position, hit = self.seen[card_id]
-        record_click(query_id, card_id, position, self.id, CLIENT_ID)
-        record_feedback(query_id, "found", feedback, self.id, CLIENT_ID)
+        record_click(query_id, card_id, position, self.id, CLIENT_ID, self.config_version, self.source)
+        record_feedback(
+            query_id, "found", feedback, self.id, CLIENT_ID, self.config_version, self.source, len(self.searches)
+        )
         self.outcome = f"{hit['pokemon_name']} · {hit['set_name']} · {hit['card_number']}"
 
     def give_up(self, feedback: str) -> None:
-        record_feedback(self.last_query_id, "gave_up", feedback, self.id, CLIENT_ID)
+        record_feedback(
+            self.last_query_id,
+            "gave_up",
+            feedback,
+            self.id,
+            CLIENT_ID,
+            self.config_version,
+            self.source,
+            len(self.searches),
+        )
 
     def line(self) -> str:
         mark = "✗" if self.outcome == "gave up" else "✓"
