@@ -31,9 +31,9 @@ Click **Run learning loop**. Then open a coding agent in this folder (Claude Cod
 
 ## The case
 
-The failures come from a real customer. Oberdex ran a Pokémon card catalog on Relevan, and in November 2026 we studied its zero-result queries (the monorepo doc `docs/plans/0046-close-out-zero-result-queries.md`). The searches that fail here are the searches that failed there: `Embryon` for Umbreon, `bulbaa`, `Banetted`, `Destined r`, `Hops zaci`, `Snorlax 027/064`. The starting config is the Oberdex production config without phonetic matching: prefix matching on the card name, and fuzziness only for queries of two words or more. Without phonetic matching, `Embryon` returns zero results, and the loop adds phonetic matching back in two iterations.
+The failures are the kind a real card store sees: misspelled names (`Embryon` for Umbreon, `bulbaa`, `Banetted`), half-typed words (`Destined r`, `Hops zaci`), and card numbers typed with leading zeros (`Snorlax 027/064`). The starting config has prefix matching on the card name, and fuzziness only for queries of two words or more. It has no phonetic matching, so `Embryon` returns zero results, and the loop adds phonetic matching in two iterations.
 
-The Oberdex documents are not public, so the index holds the public [Pokémon TCG dataset](https://github.com/PokemonTCG/pokemon-tcg-data) (MIT) with the same fields: `pokemon_name`, `set_name`, `card_number`, and `artist`. Like the Oberdex index, it holds Pokémon cards only, with no Trainer or Energy cards. `scripts/prepare_data.py` builds `data/cards.jsonl.gz` from it.
+The index holds the Pokémon cards of the public [Pokémon TCG dataset](https://github.com/PokemonTCG/pokemon-tcg-data) (MIT), with no Trainer or Energy cards. The searchable fields are `pokemon_name`, `set_name`, `card_number`, and `artist`. `scripts/prepare_data.py` builds `data/cards.jsonl.gz` from it.
 
 The failures have these causes, and each one is a fix that the coding agent can find:
 
@@ -73,7 +73,7 @@ This loop has a person at two points: a person reads the scorecard and picks the
 ## Layout
 
 ```
-configs/baseline/   the starting config (the Oberdex production config without phonetic matching)
+configs/baseline/   the starting config, with no phonetic matching
 configs/live/       the config that serves traffic (created by setup, not in git)
 configs/candidate/  the working copy of the coding agent (not in git)
 data/               cards, judged queries, agent tasks, ledger

@@ -1,5 +1,5 @@
 {
-  "about": "Requests that customers sent to the shopping agent. The first search of the agent is the request as written. target names the card that ends the task. count is how many customers sent the request; the replay mode runs it that many times. replay is the search sequence of the replay mode, taken from the Oberdex sessions in docs/plans/0046 of the monorepo where one exists.",
+  "about": "Requests that customers sent to the shopping agent. The first search of the agent is the request as written. target names the card that ends the task. count is how many customers sent the request; the replay mode runs it that many times. replay is the search sequence of the replay mode.",
   "tasks": [
     {
       "request": "Embryon",
