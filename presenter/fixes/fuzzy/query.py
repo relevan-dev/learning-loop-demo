@@ -9,7 +9,6 @@ def build_query(text: str) -> dict:
     if len(words) == 1:
         clauses = [
             {"multi_match": {"query": text, "fields": FIELDS}},
-            {"match": {"pokemon_name.phonetic": {"query": text}}},
             {"match": {"pokemon_name.ac": {"query": text, "boost": 0.5, "fuzziness": "AUTO:4,8", "prefix_length": 1}}},
         ]
     else:

@@ -19,7 +19,7 @@ You need Docker, [uv](https://docs.astral.sh/uv/), and `ANTHROPIC_API_KEY` for t
 
 ```bash
 make up      # OpenSearch 3.10 with the UBI and analysis-phonetic plugins
-make setup   # build the baseline index (20,776 cards) and the UBI indexes
+make setup   # build the baseline index (17,543 cards) and the UBI indexes
 make seed    # replay recorded customer sessions, no language model needed
 make agent   # the shopping agent searches live
 make serve   # http://localhost:8000
@@ -31,15 +31,16 @@ Click **Run learning loop**. Then open a coding agent in this folder (Claude Cod
 
 ## The case
 
-The failures come from a real customer. Oberdex ran a Pokémon card catalog on Relevan, and in November 2026 we studied its zero-result queries (the monorepo doc `docs/plans/0046-close-out-zero-result-queries.md`). The searches that fail here are the searches that failed there: `Embryon` for Umbreon, `bulbaa`, `Banetted`, `Destined r`, `Hops zaci`, `Snorlax 027/064`. The starting config copies the Oberdex production config: phonetic and prefix matching on the card name, fuzziness only for queries of two words or more.
+The failures come from a real customer. Oberdex ran a Pokémon card catalog on Relevan, and in November 2026 we studied its zero-result queries (the monorepo doc `docs/plans/0046-close-out-zero-result-queries.md`). The searches that fail here are the searches that failed there: `Embryon` for Umbreon, `bulbaa`, `Banetted`, `Destined r`, `Hops zaci`, `Snorlax 027/064`. The starting config is the Oberdex production config without phonetic matching: prefix matching on the card name, and fuzziness only for queries of two words or more. Without phonetic matching, `Embryon` returns zero results, and the loop adds phonetic matching back in two iterations.
 
-The Oberdex documents are not public, so the index holds the public [Pokémon TCG dataset](https://github.com/PokemonTCG/pokemon-tcg-data) (MIT) with the same fields: `pokemon_name`, `set_name`, `card_number`, and `artist`. `scripts/prepare_data.py` builds `data/cards.jsonl.gz` from it.
+The Oberdex documents are not public, so the index holds the public [Pokémon TCG dataset](https://github.com/PokemonTCG/pokemon-tcg-data) (MIT) with the same fields: `pokemon_name`, `set_name`, `card_number`, and `artist`. Like the Oberdex index, it holds Pokémon cards only, with no Trainer or Energy cards. `scripts/prepare_data.py` builds `data/cards.jsonl.gz` from it.
 
-The failures have four causes, and each one is a fix that the coding agent can find:
+The failures have these causes, and each one is a fix that the coding agent can find:
 
 | Cause | Searches it breaks | Kind of change |
 | --- | --- | --- |
-| The phonetic code is cut to 4 characters, so Umbreon, Embryon, and Emboar collide | `Embryon`, `Umbryon` | mapping, so a new index |
+| The card name has no phonetic matching | `Embryon`, `Umbryon`, `Squirtel`, `Gyrados`, `Mewtoo` | mapping, so a new index |
+| After phonetic matching is added, the `double_metaphone` code is cut to 4 characters, so Umbreon, Embryon, and Emboar collide and `Embryon` returns Emboar | `Embryon`, `Umbryon` | mapping, so a new index |
 | One-word queries get no fuzziness | `bulbaa`, `Banetted` | query |
 | Only one-word queries get a prefix match, so the last word of a longer query must be complete | `Destined r`, `Hops zaci`, `Umbreon vm` | query |
 | The tokenizer splits card numbers and keeps leading zeros | `Snorlax 027/064`, `Charizard 004/102` | mapping, so a new index |
@@ -72,7 +73,7 @@ This loop has a person at two points: a person reads the scorecard and picks the
 ## Layout
 
 ```
-configs/baseline/   the starting config (the Oberdex production config)
+configs/baseline/   the starting config (the Oberdex production config without phonetic matching)
 configs/live/       the config that serves traffic (created by setup, not in git)
 configs/candidate/  the working copy of the coding agent (not in git)
 data/               cards, judged queries, agent tasks, ledger

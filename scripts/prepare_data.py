@@ -1,4 +1,4 @@
-"""Build data/cards.jsonl.gz from the public Pokemon TCG dataset.
+"""Build data/cards.jsonl.gz from the public Pokemon TCG dataset. Like the Oberdex index, it holds Pokemon cards only.
 
 Usage: python scripts/prepare_data.py <path to pokemon-tcg-data checkout>
 Source: https://github.com/PokemonTCG/pokemon-tcg-data (MIT)
@@ -19,6 +19,8 @@ with gzip.open(out, "wt", encoding="utf-8") as f:
         card_set = sets[path.stem]
         printed_total = card_set.get("printedTotal")
         for card in json.loads(path.read_text()):
+            if card.get("supertype") != "Pokémon":
+                continue
             number = card["number"]
             doc = {
                 "id": card["id"],

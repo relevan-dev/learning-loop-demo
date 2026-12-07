@@ -6,8 +6,7 @@
       "filter": {
         "name_phonetic": {
           "type": "phonetic",
-          "encoder": "double_metaphone",
-          "max_code_len": 8
+          "encoder": "double_metaphone"
         },
         "name_edge": {
           "type": "edge_ngram",
@@ -23,20 +22,20 @@
             "asciifolding"
           ]
         },
-        "name_phonetic": {
-          "tokenizer": "standard",
-          "filter": [
-            "lowercase",
-            "asciifolding",
-            "name_phonetic"
-          ]
-        },
         "name_prefix": {
           "tokenizer": "standard",
           "filter": [
             "lowercase",
             "asciifolding",
             "name_edge"
+          ]
+        },
+        "name_phonetic": {
+          "tokenizer": "standard",
+          "filter": [
+            "lowercase",
+            "asciifolding",
+            "name_phonetic"
           ]
         }
       }

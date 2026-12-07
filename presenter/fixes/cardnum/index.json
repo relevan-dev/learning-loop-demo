@@ -4,10 +4,6 @@
     "number_of_replicas": 0,
     "analysis": {
       "filter": {
-        "name_phonetic": {
-          "type": "phonetic",
-          "encoder": "double_metaphone"
-        },
         "name_edge": {
           "type": "edge_ngram",
           "min_gram": 1,
@@ -20,14 +16,6 @@
           "filter": [
             "lowercase",
             "asciifolding"
-          ]
-        },
-        "name_phonetic": {
-          "tokenizer": "standard",
-          "filter": [
-            "lowercase",
-            "asciifolding",
-            "name_phonetic"
           ]
         },
         "name_prefix": {
@@ -67,10 +55,6 @@
         "type": "text",
         "analyzer": "folded",
         "fields": {
-          "phonetic": {
-            "type": "text",
-            "analyzer": "name_phonetic"
-          },
           "ac": {
             "type": "text",
             "analyzer": "name_prefix",
