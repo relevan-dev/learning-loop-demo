@@ -6,3 +6,4 @@ configs/history/
 data/ledger.jsonl
 TRIAGE.md
 .DS_Store
+.env
