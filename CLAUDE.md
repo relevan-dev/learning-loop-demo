@@ -16,7 +16,7 @@ Do not read `presenter/`. It holds the answers for the talk.
 1. Group the failures in `TRIAGE.md` by cause. Prove the cause with OpenSearch, not a guess:
    - `curl -s localhost:9200/cards/_analyze -H 'Content-Type: application/json' -d '{"field": "pokemon_name", "text": "Embryon"}'`
    - `curl -s 'localhost:8000/api/search?q=Destined%20r'`
-2. Pick one cause and fix only that cause in `configs/candidate/`. One change per candidate, so the test says what the change did.
+2. Pick one cause and fix only that cause in `configs/candidate/`. One change per candidate: one mapping change or one query clause, so the test says what the change did. Do not add tiebreakers or extra clauses to the same candidate; a later candidate can add them.
 3. Run `uv run loop test`. It builds a new index if `index.json` changed, runs the judged queries on live and on the candidate, and applies the gate.
 4. Iterate until the gate passes. Then stop and summarize the cause, the change, and the test result.
 

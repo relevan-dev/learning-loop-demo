@@ -13,6 +13,9 @@ def main() -> None:
     agent.add_argument("--replay", action="store_true", help="replay fixed search sequences, no language model")
     commands.add_parser("dashboards", help="load the UBI dashboard into OpenSearch Dashboards")
     commands.add_parser("loop", help="build the scorecard, write TRIAGE.md, and test the candidate")
+    fix = commands.add_parser("fix", help="play back a recorded coding-agent fix and apply it to the candidate")
+    fix.add_argument("name", help="a folder in presenter/recordings, such as iteration-1")
+    fix.add_argument("--speed", type=float, default=1.0, help="playback speed; 2 is twice as fast")
     commands.add_parser("test", help="test the candidate against the live config on the judged queries")
     ship_parser = commands.add_parser("ship", help="promote the candidate to live")
     ship_parser.add_argument("--reason", default="")
@@ -51,6 +54,10 @@ def main() -> None:
             print("The candidate matches live. Hand TRIAGE.md to your agent.")
         else:
             print_test(result["test"])
+    elif args.command == "fix":
+        from loop import replay_fix
+
+        replay_fix.play(args.name, args.speed)
     elif args.command == "test":
         print(configs.diff("live", "candidate") or "The candidate matches live.")
         print_test(evaluate.test_candidate())

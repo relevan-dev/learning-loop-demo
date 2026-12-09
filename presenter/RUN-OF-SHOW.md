@@ -21,7 +21,9 @@ Run `make agent` in the terminal. Each line is one customer request: the searche
 
 **2. Find (3 min).** Click **Run learning loop**. Read the scorecard: the zero-result rate, searches per find, the failed queries with what the agent tried next, and the agent feedback. Open `TRIAGE.md`: the same data, written for a coding agent.
 
-**3. Fix, iteration 1 (5 min).** In Claude Code: *Read TRIAGE.md. Embryon, Squirtel, Gyrados, and Mewtoo return zero results. Add phonetic matching on pokemon_name with the default double_metaphone settings, and test it.* Name the defaults: with a bare "fix them", rehearsals found a fuzzy whole-name match, or set `max_code_len: 8` at once, and either one skips iteration 2. It adds a `double_metaphone` subfield and a match clause, and the test shows `Embryon` going from 0 results to Emboar (0.00 → 0.30). It usually points out the code collision itself; leave that for iteration 2. A mapping change builds a new index in a few seconds. Then run steps 4 and 5.
+**3. Fix, iteration 1 (3 min).** Run `make fix1` in the second terminal. It plays back a recorded Claude Code run, then applies the files that run produced to `configs/candidate/`, so the diff is the same every time. The agent reads `TRIAGE.md`, adds a `double_metaphone` subfield with the default settings and one match clause on it, and tests it: `Embryon` goes from zero results to Emboar (0.00 → 0.30). Use `uv run loop fix iteration-1 --speed 2` to play it faster. Then run steps 4 and 5.
+
+To run the agent live instead, recorded on 2026-12-09 with this prompt: *Read TRIAGE.md. Embryon, Squirtel, Gyrados, and Mewtoo return zero results. Add a phonetic subfield to pokemon_name with the default double_metaphone settings, and one match clause on it for one-word queries. Test it.* Live runs vary. With looser prompts, rehearsals replaced the main name analyzer (the gate failed it), added a fuzzy whole-name match, or set the code length at once, and the last two skip iteration 2.
 
 **4. Test (2 min).** Click **Run learning loop** again. Show the diff, the judged queries that moved, and the three gate checks.
 
@@ -29,7 +31,9 @@ Run `make agent` in the terminal. Each line is one customer request: the searche
 
 **5. Ship (3 min).** Click **Ship**. The badge shows the new config version. Run `make agent` again, or `make seed` for a result with no model noise, and click **Run learning loop**. The scorecard has a row for each config version. On the dashboard tab, the new version shows up as a new bar within 10 seconds. Zero-result rate goes from about 44% to 32% after iteration 1, and searches per request goes from 1.69 to 1.50 after iteration 2, with replay traffic.
 
-**Iteration 2 (5 min).** Search `Embryon` on the page again: it now returns Emboar, not zero. The phonetic match works, but it matches the wrong card. In the new scorecard, `embryon` has moved from "zero results" to "weak results". In Claude Code: *Read TRIAGE.md. Embryon now returns Emboar. Find out why and fix it.* With `_analyze` it finds that Embryon, Umbreon, and Emboar all encode to `AMPR`, because `double_metaphone` cuts codes to 4 characters. The fix is `max_code_len: 8`, which needs a new index. Test, ship, and search `Embryon` again: Umbreon.
+**Iteration 2 (3 min).** Search `Embryon` on the page again: it now returns Emboar, not zero. The phonetic match works, but it matches the wrong card. In the new scorecard, `embryon` has moved from "zero results" to "weak results". Run `make fix2`: the recorded agent runs `_analyze`, finds that Embryon, Umbreon, and Emboar all encode to `AMPR` because `double_metaphone` cuts codes to 4 characters, and sets `max_code_len: 10`, which needs a new index. Run the loop, ship, and search `Embryon` again: Umbreon.
+
+The live prompt for iteration 2 is *Read TRIAGE.md. Embryon now returns Emboar. Find out why with _analyze, and fix it in the phonetic mapping.* Without "in the phonetic mapping", two of three live runs added a fuzzy tiebreaker in the query instead. It passes the gate, but it leaves the code collision in place.
 
 ## Expected numbers
 
@@ -39,6 +43,8 @@ Baseline nDCG@10 is 0.501 on the 35 judged queries, with 15 judged queries at ze
 | --- | --- | --- | --- | --- |
 | `phonetic-1-add`: a `double_metaphone` subfield | baseline | 0.501 → 0.591 | Squirtel, Gyrados, Mewtoo, Embryon and Umbryon (now Emboar, partial) | pass |
 | `phonetic-2-code-len-8`: `max_code_len: 8` | `phonetic-1-add` | 0.591 → 0.631 | Embryon, Umbryon (now Umbreon) | pass |
+| `make fix1` recording: same change as `phonetic-1-add` | baseline | 0.501 → 0.591 | as `phonetic-1-add` | pass |
+| `make fix2` recording: `max_code_len: 10` | `make fix1` | 0.591 → 0.631 | Embryon, Umbryon (now Umbreon) | pass |
 | `fuzzy`: fuzziness on the one-word prefix clause | baseline | 0.501 → 0.673 | bulbaa, Banetted, Umbryon, Squirtel, Gyrados, Mewtoo | pass |
 | `lastword`: a prefix match on the last word | baseline | 0.501 → 0.613 | Umbreon vm, Destined r, Hops zaci, Charizard ob | pass |
 | `lastword-naive`: `bool_prefix` with the `or` operator | baseline | 0.501 → 0.686 | 10 queries | fail: `elite trainer box` |
@@ -50,6 +56,7 @@ Rehearsal on 2026-12-07 with Claude Code: iteration 1 took about 1.5 minutes and
 
 ## If something breaks
 
+- Re-record a playback: `uv run python scripts/record_fix.py iteration-1 "<prompt>"` from the matching state (baseline for iteration 1, after the iteration 1 ship for iteration 2). Check the diff it prints, and record again until it lands the fix you want.
 - The coding agent stalls: `cp presenter/fixes/<fix>/* configs/candidate/`, then run the loop. For the phonetic story, use `phonetic-1-add`, ship it, then use `phonetic-2-code-len-8`.
 - A bad ship: `make rollback`.
 - No network for the model: `make seed` gives the same story with no language model. The card images come from pokemontcg.io; without network the page shows names only.

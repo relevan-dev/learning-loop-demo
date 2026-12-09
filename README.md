@@ -27,7 +27,7 @@ make serve   # http://localhost:8000
 
 The UBI dashboard is at http://localhost:5601/app/dashboards#/view/learning-loop. It groups the UBI data by the config version that served each search: searches, sessions, and zero-result rate from `ubi_queries`, and requests, found rate, and searches per request from the agent feedback in `ubi_events`. It also lists the zero-result queries and the feedback of each request where the agent gave up. It refreshes every 10 seconds, so a ship shows up as a new column.
 
-Click **Run learning loop**. Then open a coding agent in this folder (Claude Code reads `CLAUDE.md`) and say: *Read TRIAGE.md and fix the top failure.* Click the button again to test the fix, then **Ship**. Run `make agent` again and the scorecard shows the new config next to the old one.
+Click **Run learning loop**. Then open a coding agent in this folder (Claude Code reads `CLAUDE.md`) and say: *Read TRIAGE.md and fix the top failure.* For a repeatable run, `make fix1` and `make fix2` play back recorded Claude Code runs of the two phonetic fixes and apply the files they produced. Click the button again to test the fix, then **Ship**. Run `make agent` again and the scorecard shows the new config next to the old one.
 
 `make reset` starts over. `make rollback` undoes the last ship.
 

@@ -1,4 +1,4 @@
-.PHONY: up setup dashboards serve seed agent loop test ship rollback reset down
+.PHONY: up setup dashboards serve seed agent loop fix1 fix2 test ship rollback reset down
 
 up:       ## start OpenSearch (UBI and phonetic plugins) and OpenSearch Dashboards
 	docker compose up -d --build --wait
@@ -21,6 +21,12 @@ agent:    ## the shopping agent searches live (needs ANTHROPIC_API_KEY)
 
 loop:     ## scorecard, TRIAGE.md, and a test of the candidate
 	uv run loop loop
+
+fix1:     ## play back the recorded iteration 1 fix (phonetic matching) and apply it
+	uv run loop fix iteration-1
+
+fix2:     ## play back the recorded iteration 2 fix (max_code_len 8) and apply it
+	uv run loop fix iteration-2
 
 test:     ## test the candidate against live on the judged queries
 	uv run loop test

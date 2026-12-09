@@ -1,0 +1,1 @@
+Read TRIAGE.md. Embryon, Squirtel, Gyrados, and Mewtoo return zero results. Add a phonetic subfield to pokemon_name with the default double_metaphone settings, and one match clause on it for one-word queries. Test it.
