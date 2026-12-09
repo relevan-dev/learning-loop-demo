@@ -40,6 +40,9 @@
   .pass { color: var(--good); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; }
   .big { font-size: 22px; font-weight: 600; }
   .row { display: flex; gap: 28px; flex-wrap: wrap; }
+  .term { background: #111318; color: #d6d8de; padding: 12px; border-radius: 6px; max-height: 420px; overflow-y: auto; white-space: pre-wrap; word-break: break-word; }
+  .term .prompt { color: #fff; font-weight: 600; } .term .tool { color: #7dd3fc; } .term .dim { color: #8b909a; }
+  .term .text { color: #e5e7eb; } .term .add { color: #86efac; } .term .del { color: #fca5a5; }
   @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -104,6 +107,36 @@ function diffHtml(diff) {
     l.startsWith("-") && !l.startsWith("---") ? '<span class="del">' + esc(l) + "</span>" : esc(l)).join("\n") + "</pre>";
 }
 
+let transcript = "";
+
+function termLine(event) {
+  if (event.kind === "prompt") return '<span class="prompt">&gt; ' + esc(event.text) + "</span>";
+  if (event.kind === "tool") return '<span class="tool">⏺ ' + esc(event.text) + "</span>";
+  if (event.kind === "result") return '<span class="dim">  ⎿ ' + esc(event.text).replace(/\n/g, "\n    ") + "</span>";
+  if (event.kind === "edit") return event.text.split("\n").map((l) =>
+    '<span class="' + (l.startsWith("+") ? "add" : l.startsWith("-") ? "del" : "dim") + '">' + esc(l) + "</span>").join("\n");
+  return '<span class="text">' + esc(event.text) + "</span>";
+}
+
+async function agentFix() {
+  const button = $("fix");
+  button.disabled = true; button.textContent = "Agent is working…";
+  const res = await fetch("/api/fix", { method: "POST" });
+  const body = await res.json();
+  if (!res.ok) { button.textContent = body.detail; return; }
+  const term = $("term");
+  term.hidden = false;
+  const lines = [];
+  for (const event of body.events) {
+    lines.push(termLine(event));
+    term.innerHTML = lines.join("\n\n");
+    term.scrollTop = term.scrollHeight;
+    await new Promise((done) => setTimeout(done, event.kind === "tool" || event.kind === "prompt" ? 900 : 450));
+  }
+  transcript = term.innerHTML;
+  $("run").click();
+}
+
 function render(r) {
   const f = r.find;
   let html = step(1, "Record", "UBI in OpenSearch",
@@ -120,12 +153,17 @@ function render(r) {
     (f.feedback.length ? '<div class="meta">Agent feedback: ' + f.feedback.filter((x) => x.outcome !== "found").slice(-3).map((x) => "“" + esc(x.comment) + "”").join(" ") + "</div>" : ""));
 
   if (r.fix.status === "waiting") {
-    html += step(3, "Fix", "your agent",
-      '<div class="meta">The candidate matches live. Hand <code>TRIAGE.md</code> to your coding agent and let it change <code>configs/candidate/</code>, then run the loop again.</div>');
+    transcript = "";
+    html += step(3, "Fix", "coding agent",
+      '<div class="meta">The candidate matches live. Hand <code>TRIAGE.md</code> to your coding agent, or play back a recorded agent run.</div>' +
+      (r.next_recording ? '<button id="fix">Agent fix: ' + esc(r.next_recording) + "</button>" : '<div class="meta">No recorded fix starts from this config.</div>') +
+      '<pre class="term" id="term" hidden></pre>');
     $("loop").innerHTML = html;
+    if (r.next_recording) $("fix").onclick = agentFix;
     return;
   }
-  html += step(3, "Fix", "candidate " + r.candidate_version, diffHtml(r.fix.diff));
+  html += step(3, "Fix", "candidate " + r.candidate_version,
+    (transcript ? '<details><summary class="meta">Agent transcript</summary><pre class="term">' + transcript + "</pre></details>" : "") + diffHtml(r.fix.diff));
 
   const t = r.test, L = t.live, C = t.candidate;
   html += step(4, "Test", "judged queries, offline",

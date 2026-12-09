@@ -6,7 +6,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from loop import configs, learning_loop, ship
+from loop import configs, learning_loop, replay_fix, ship
 from loop.paths import ROOT
 from loop.search import live_search, record_click
 
@@ -45,7 +45,19 @@ def status():
 
 @app.post("/api/loop")
 def run_loop():
-    return learning_loop.run()
+    result = learning_loop.run()
+    result["next_recording"] = replay_fix.next_recording()
+    return result
+
+
+@app.post("/api/fix")
+def agent_fix():
+    """Apply the next recorded agent fix and return its events for the page to play back."""
+    name = replay_fix.next_recording()
+    if not name:
+        raise HTTPException(status_code=409, detail="no recorded fix starts from the live config")
+    replay_fix.apply(name)
+    return {"name": name, "events": replay_fix.events(name)}
 
 
 @app.post("/api/ship")

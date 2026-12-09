@@ -14,7 +14,7 @@ def main() -> None:
     commands.add_parser("dashboards", help="load the UBI dashboard into OpenSearch Dashboards")
     commands.add_parser("loop", help="build the scorecard, write TRIAGE.md, and test the candidate")
     fix = commands.add_parser("fix", help="play back a recorded coding-agent fix and apply it to the candidate")
-    fix.add_argument("name", help="a folder in presenter/recordings, such as iteration-1")
+    fix.add_argument("name", nargs="?", help="a folder in presenter/recordings; defaults to the next one")
     fix.add_argument("--speed", type=float, default=1.0, help="playback speed; 2 is twice as fast")
     commands.add_parser("test", help="test the candidate against the live config on the judged queries")
     ship_parser = commands.add_parser("ship", help="promote the candidate to live")
